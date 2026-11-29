@@ -3,16 +3,16 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>ATHENA // Live Companion Console</title>
+  <title>ATHENA // Handheld-Matched Live Console</title>
   <style>
     :root {
-      --bg-void: #06080f;
-      --bg-deep: #0b0f1a;
-      --glass: rgba(15, 21, 36, 0.84);
-      --glass-solid: #101626;
-      --glass-hover: #172036;
+      --bg-void: #05070d;
+      --bg-deep: #090d17;
+      --glass: rgba(13, 18, 32, 0.86);
+      --glass-solid: #0f1524;
+      --glass-hover: #162036;
       --border: rgba(94, 234, 212, 0.16);
-      --border-strong: rgba(94, 234, 212, 0.38);
+      --border-strong: rgba(94, 234, 212, 0.4);
       --text-main: #eef2ff;
       --text-dim: #8b9bb8;
       --accent: #2dd4bf;
@@ -28,8 +28,8 @@
       height: 100%;
       overflow: hidden;
       background:
-        radial-gradient(circle at 16% 18%, rgba(45, 212, 191, 0.08), transparent 38%),
-        radial-gradient(circle at 85% 82%, rgba(167, 139, 250, 0.08), transparent 42%),
+        radial-gradient(circle at 15% 18%, rgba(45, 212, 191, 0.08), transparent 38%),
+        radial-gradient(circle at 86% 80%, rgba(167, 139, 250, 0.08), transparent 42%),
         var(--bg-void);
       color: var(--text-main);
       font-family: 'Inter', 'Segoe UI', system-ui, -apple-system, sans-serif;
@@ -48,7 +48,7 @@
     ::-webkit-scrollbar-thumb { background: rgba(139, 155, 184, 0.25); border-radius: 999px; }
     ::-webkit-scrollbar-thumb:hover { background: rgba(45, 212, 191, 0.45); }
 
-    /* ================= PINNED LIVE SIDE WINDOW ================= */
+    /* PINNED LIVE SIDE WINDOW */
     aside.live-side {
       position: sticky;
       top: 0;
@@ -80,7 +80,7 @@
     }
 
     .brand p {
-      font-size: 0.66rem;
+      font-size: 0.65rem;
       letter-spacing: 0.12em;
       text-transform: uppercase;
       color: var(--text-dim);
@@ -117,54 +117,42 @@
       box-shadow: 0 0 8px #34d399;
     }
 
-    /* CINEMATIC FACE STAGE */
-    .face-stage {
+    /* HANDHELD TFT SCREEN STAGE */
+    .tft-bezel {
       position: relative;
       flex-shrink: 0;
-      background: radial-gradient(ellipse at 50% 42%, #11192e 0%, #05070d 82%);
-      border: 1px solid var(--border-strong);
-      border-radius: 18px;
-      padding: 12px 10px 10px;
+      background: #020306;
+      border: 2px solid #1e293b;
+      border-radius: 16px;
+      padding: 10px;
       display: flex;
       flex-direction: column;
       align-items: center;
-      gap: 6px;
+      gap: 7px;
       box-shadow:
-        0 12px 32px rgba(0, 0, 0, 0.7),
-        0 0 26px var(--mood-glow),
-        inset 0 0 24px var(--mood-glow);
-      transition: box-shadow 0.45s ease, border-color 0.45s ease;
+        0 12px 30px rgba(0, 0, 0, 0.75),
+        0 0 24px var(--mood-glow),
+        inset 0 0 18px rgba(0, 0, 0, 0.9);
+      transition: box-shadow 0.45s ease;
     }
 
-    .face-stage::after {
-      content: "";
-      position: absolute;
-      inset: 0;
-      border-radius: 18px;
-      background: repeating-linear-gradient(
-        to bottom,
-        rgba(255, 255, 255, 0.02) 0px,
-        rgba(255, 255, 255, 0.02) 1px,
-        transparent 1px,
-        transparent 4px
-      );
-      pointer-events: none;
-    }
-
-    canvas#athenaCanvas {
-      width: 296px;
-      height: 168px;
+    canvas#tftEyesCanvas {
+      width: 256px;
+      height: 192px;
       display: block;
+      border-radius: 6px;
+      background: #000000;
+      image-rendering: pixelated;
     }
 
-    .face-status {
+    .tft-bar {
       width: 100%;
       display: flex;
       justify-content: space-between;
       align-items: center;
-      padding: 0 6px;
-      font-size: 0.68rem;
-      letter-spacing: 0.13em;
+      padding: 0 4px;
+      font-size: 0.67rem;
+      letter-spacing: 0.12em;
       text-transform: uppercase;
     }
 
@@ -175,12 +163,12 @@
     }
 
     #tearModeBtn {
-      background: rgba(255, 255, 255, 0.05);
-      border: 1px solid rgba(255, 255, 255, 0.1);
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(255, 255, 255, 0.12);
       color: #cbd5e1;
-      border-radius: 6px;
+      border-radius: 5px;
       padding: 2px 7px;
-      font-size: 0.64rem;
+      font-size: 0.63rem;
       cursor: pointer;
     }
 
@@ -189,7 +177,6 @@
       color: #fff;
     }
 
-    /* CONTROLS */
     .panel {
       background: rgba(11, 15, 26, 0.78);
       border: 1px solid var(--border);
@@ -246,10 +233,9 @@
       color: #ccfbf1;
     }
 
-    /* SHARED MEMORIES SCROLL PANEL */
     .mem-panel {
       flex: 1;
-      min-height: 90px;
+      min-height: 85px;
       overflow: hidden;
     }
 
@@ -280,7 +266,7 @@
       margin-left: 6px;
     }
 
-    /* ================= RIGHT INDEPENDENT CHAT PANE ================= */
+    /* RIGHT INDEPENDENT CHAT PANE */
     main.chat-pane {
       display: flex;
       flex-direction: column;
@@ -512,12 +498,11 @@
 </head>
 <body>
   <div class="app-shell">
-    <!-- PINNED SIDE WINDOW (ALWAYS VISIBLE WHILE CHATTING) -->
     <aside class="live-side">
       <div class="side-top">
         <div class="brand">
           <h1>ATHENA</h1>
-          <p>Live Companion Visor</p>
+          <p>Handheld TFT Mirror</p>
         </div>
         <div id="connPill" class="conn-pill">
           <span class="dot"></span>
@@ -525,10 +510,10 @@
         </div>
       </div>
 
-      <div class="face-stage">
-        <canvas id="athenaCanvas" width="296" height="168"></canvas>
-        <div class="face-status">
-          <span id="moodReadout">IDL · CALM</span>
+      <div class="tft-bezel">
+        <canvas id="tftEyesCanvas" width="256" height="192"></canvas>
+        <div class="tft-bar">
+          <span id="moodReadout">IDL · READY</span>
           <button id="tearModeBtn" onclick="cycleTearMode()">Tears: AUTO</button>
         </div>
       </div>
@@ -557,7 +542,6 @@
       </div>
     </aside>
 
-    <!-- MAIN CHAT WORKSPACE -->
     <main class="chat-pane">
       <header class="topbar">
         <div class="relay-info" id="relayStatus">
@@ -590,11 +574,10 @@
     </main>
   </div>
 
-  <!-- RELAY CONFIG MODAL -->
   <dialog id="configDialog">
     <h3 style="color:var(--accent); margin-bottom:4px;">Connect to Athena Relay</h3>
     <p style="font-size:0.78rem; color:var(--text-dim); margin-bottom:14px;">
-      Uses your Cloudflare Worker & D1 database so laptop and handheld stay in sync.
+      Enter your Cloudflare Worker URL (*.workers.dev), not a GitHub Pages URL.
     </p>
     <div class="field">
       <label>Cloudflare Worker URL</label>
@@ -615,10 +598,7 @@
   </dialog>
 
   <script>
-    // =========================================================================
-    //  CONFIG & STATE
-    // =========================================================================
-    const STORE_KEY = "athena_live_console_v1";
+    const STORE_KEY = "athena_handheld_mirror_v2";
     let cfg = { url: "", key: "", limit: 100 };
 
     let targetMood = "IDL";
@@ -626,232 +606,226 @@
     let blinkAmt = 0;
     let lookTarget = { x: 0, y: 0 };
     let lookCur = { x: 0, y: 0 };
-    let tearMode = "AUTO"; // AUTO | FLOW | CALM
+    let tearMode = "AUTO";
     let autoInitOn = false;
     let autoInitTimer = null;
     let serialWriter = null;
 
-    // Cinematic interpolated visual state
     const MOOD_PRESETS = {
-      IDL: { rgb: [45, 212, 191],  glow: "rgba(45, 212, 191, 0.32)", browArch: -4,  browTilt: 0.08,  openH: 42, slitGap: 3.4, tearRate: 0.35, label: "IDL · WATCHING" },
-      HAP: { rgb: [56, 189, 248],  glow: "rgba(56, 189, 248, 0.38)", browArch: -9,  browTilt: 0.14,  openH: 37, slitGap: 3.2, tearRate: 0.15, label: "HAP · BRIGHT" },
-      SAD: { rgb: [129, 140, 248], glow: "rgba(129, 140, 248, 0.42)", browArch: -2, browTilt: -0.22, openH: 34, slitGap: 3.8, tearRate: 1.35, label: "SAD · TEARFUL" },
-      ANG: { rgb: [251, 113, 133], glow: "rgba(251, 113, 133, 0.42)", browArch: 2,  browTilt: 0.28,  openH: 30, slitGap: 4.1, tearRate: 0.25, label: "ANG · SHARP" }
+      IDL: { rgb: [45, 212, 191],  glow: "rgba(45, 212, 191, 0.35)", browOuterY: -22, browInnerY: -26, eyeH: 34, slitStep: 6, tearRate: 0.35, label: "IDL · READY" },
+      HAP: { rgb: [56, 189, 248],  glow: "rgba(56, 189, 248, 0.40)", browOuterY: -26, browInnerY: -31, eyeH: 28, slitStep: 5, tearRate: 0.15, label: "HAP · BRIGHT" },
+      SAD: { rgb: [129, 140, 248], glow: "rgba(129, 140, 248, 0.44)", browOuterY: -18, browInnerY: -29, eyeH: 26, slitStep: 6, tearRate: 1.45, label: "SAD · TEARFUL" },
+      ANG: { rgb: [251, 113, 133], glow: "rgba(251, 113, 133, 0.44)", browOuterY: -29, browInnerY: -19, eyeH: 22, slitStep: 7, tearRate: 0.25, label: "ANG · SHARP" }
     };
 
-    let animState = {
+    let state = {
       r: 45, g: 212, b: 191,
-      browArch: -4,
-      browTilt: 0.08,
-      openH: 42,
-      slitGap: 3.4,
-      tearIntensity: 0.35
+      browOuterY: -22,
+      browInnerY: -26,
+      eyeH: 34,
+      slitStep: 6,
+      tearRate: 0.35
     };
 
     function lerp(a, b, t) {
       return a + (b - a) * t;
     }
 
+    function snapPx(v) {
+      return Math.round(v / 2) * 2;
+    }
+
     function setMood(mood) {
       targetMood = MOOD_PRESETS[mood] ? mood : "IDL";
-      const preset = MOOD_PRESETS[targetMood];
-      document.documentElement.style.setProperty("--mood-color", `rgb(${preset.rgb.join(",")})`);
-      document.documentElement.style.setProperty("--mood-glow", preset.glow);
-      document.getElementById("moodReadout").textContent = preset.label;
+      const p = MOOD_PRESETS[targetMood];
+      document.documentElement.style.setProperty("--mood-color", `rgb(${p.rgb.join(",")})`);
+      document.documentElement.style.setProperty("--mood-glow", p.glow);
+      document.getElementById("moodReadout").textContent = p.label;
     }
 
     function cycleTearMode() {
-      const order = ["AUTO", "FLOW", "CALM"];
-      tearMode = order[(order.indexOf(tearMode) + 1) % order.length];
+      const modes = ["AUTO", "FLOW", "CALM"];
+      tearMode = modes[(modes.indexOf(tearMode) + 1) % modes.length];
       document.getElementById("tearModeBtn").textContent = `Tears: ${tearMode}`;
     }
 
-    // =========================================================================
-    //  LIVE CANVAS: SMOOTH MOOD TRANSITIONS + CONSTANT FLOWING TEARS
-    // =========================================================================
-    const canvas = document.getElementById("athenaCanvas");
+    const canvas = document.getElementById("tftEyesCanvas");
     const ctx = canvas.getContext("2d");
+    ctx.imageSmoothingEnabled = false;
 
-    // Continuous tear droplets for left and right eyes
     const tears = [];
     function spawnTear(side) {
-      const baseEyeX = side === "L" ? 88 : 208;
-      const eyeY = 66;
-      const spreadX = (Math.random() - 0.5) * 28;
+      const baseX = side === "L" ? 74 : 182;
+      const eyeCenterY = 78;
       tears.push({
         side,
-        x: baseEyeX + spreadX,
-        y: eyeY + 14,
-        vy: 0.55 + Math.random() * 0.65,
-        wobblePhase: Math.random() * Math.PI * 2,
-        wobbleAmp: 0.4 + Math.random() * 0.5,
-        radius: 1.9 + Math.random() * 1.4,
-        length: 6 + Math.random() * 7,
-        alpha: 0.85
+        x: snapPx(baseX + (Math.random() - 0.5) * 28),
+        y: snapPx(eyeCenterY + 12),
+        speed: 0.7 + Math.random() * 0.7,
+        driftPhase: Math.random() * Math.PI * 2,
+        len: snapPx(6 + Math.random() * 6),
+        w: 4
       });
     }
 
-    // Seed initial tears so droplets are immediately visible
     for (let i = 0; i < 6; i++) {
       spawnTear(i % 2 === 0 ? "L" : "R");
-      tears[i].y = 82 + i * 11;
+      tears[i].y = snapPx(94 + i * 13);
     }
 
     window.addEventListener("mousemove", (e) => {
       if (isThinking) return;
-      lookTarget.x = ((e.clientX / window.innerWidth) * 2 - 1) * 1.1;
-      lookTarget.y = ((e.clientY / window.innerHeight) * 2 - 1) * 0.85;
+      lookTarget.x = ((e.clientX / window.innerWidth) * 2 - 1) * 1.0;
+      lookTarget.y = ((e.clientY / window.innerHeight) * 2 - 1) * 0.75;
     });
 
-    function updateAndDrawTears(rgbStr, activeRate) {
-      // Spawn new droplets continuously
-      if (activeRate > 0.05 && Math.random() < Math.min(0.28, activeRate * 0.065)) {
+    function drawTears(rgbStr, rate) {
+      if (rate > 0.05 && Math.random() < Math.min(0.25, rate * 0.06)) {
         spawnTear(Math.random() < 0.5 ? "L" : "R");
       }
 
       for (let i = tears.length - 1; i >= 0; i--) {
         const t = tears[i];
-        t.wobblePhase += 0.07;
-        t.x += Math.cos(t.wobblePhase) * t.wobbleAmp * 0.25;
-        t.y += t.vy * (0.65 + activeRate * 0.55);
+        t.driftPhase += 0.06;
+        t.x = snapPx(t.x + Math.cos(t.driftPhase) * 0.35);
+        t.y += t.speed * (0.65 + rate * 0.55);
 
-        const maxY = canvas.height - 8;
-        const lifeRatio = 1 - Math.max(0, (t.y - 80) / (maxY - 80));
-        const alpha = Math.max(0, Math.min(0.92, lifeRatio * Math.min(1, activeRate + 0.35)));
+        const py = snapPx(t.y);
+        const bottomLimit = canvas.height - 8;
+        const alpha = Math.max(0, Math.min(0.95, (1 - Math.max(0, (py - 90) / (bottomLimit - 90))) * Math.min(1, rate + 0.35)));
 
-        ctx.save();
-        const grad = ctx.createLinearGradient(t.x, t.y - t.length, t.x, t.y + t.radius * 1.4);
-        grad.addColorStop(0, `rgba(${rgbStr}, 0)`);
-        grad.addColorStop(0.55, `rgba(${rgbStr}, ${alpha * 0.7})`);
-        grad.addColorStop(1, `rgba(224, 247, 255, ${alpha})`);
+        ctx.fillStyle = `rgba(${rgbStr}, ${alpha * 0.65})`;
+        ctx.fillRect(t.x, py - t.len, t.w, t.len);
 
-        ctx.strokeStyle = grad;
-        ctx.lineWidth = t.radius * 1.15;
-        ctx.lineCap = "round";
-        ctx.beginPath();
-        ctx.moveTo(t.x, t.y - t.length);
-        ctx.lineTo(t.x, t.y);
-        ctx.stroke();
-
-        // Droplet tip
         ctx.fillStyle = `rgba(224, 247, 255, ${alpha})`;
-        ctx.beginPath();
-        ctx.arc(t.x, t.y, t.radius * 0.75, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.restore();
+        ctx.fillRect(t.x, py, t.w, 4);
 
-        if (t.y >= maxY || alpha <= 0.02) {
+        if (py >= bottomLimit || alpha <= 0.03) {
           tears.splice(i, 1);
-          if (tears.length < 4 && activeRate > 0.05) {
+          if (tears.length < 4 && rate > 0.05) {
             spawnTear(Math.random() < 0.5 ? "L" : "R");
           }
         }
       }
     }
 
-    function drawEye(cx, cy, isLeft) {
-      const rgbStr = `${Math.round(animState.r)}, ${Math.round(animState.g)}, ${Math.round(animState.b)}`;
-      const colorCss = `rgb(${rgbStr})`;
-      const eyeW = 64;
-      const eyeH = animState.openH;
-      const openScale = Math.max(0.05, 1 - blinkAmt);
+    function drawHandheldEye(cx, cy, isLeft) {
+      const rgbStr = `${Math.round(state.r)}, ${Math.round(state.g)}, ${Math.round(state.b)}`;
+      const mainCol = `rgb(${rgbStr})`;
 
-      ctx.save();
-      ctx.translate(cx + lookCur.x * 7, cy + lookCur.y * 4.5);
+      const gx = snapPx(lookCur.x * 6);
+      const gy = snapPx(lookCur.y * 4);
+      const ex = snapPx(cx + gx);
+      const ey = snapPx(cy + gy);
 
-      // Expressive eyebrow with smooth mood tilt & arch
-      const dir = isLeft ? 1 : -1;
-      const tiltOffset = animState.browTilt * 14 * dir;
-      ctx.strokeStyle = colorCss;
-      ctx.lineWidth = 3.2;
-      ctx.lineCap = "round";
+      const eyeW = 44;
+      const openScale = Math.max(0.08, 1 - blinkAmt);
+      const currentH = Math.max(4, snapPx(state.eyeH * openScale));
+
+      const outerX = isLeft ? ex - 22 : ex + 22;
+      const innerX = isLeft ? ex + 22 : ex - 22;
+      const outerY = snapPx(cy + state.browOuterY);
+      const innerY = snapPx(cy + state.browInnerY);
+
+      ctx.strokeStyle = mainCol;
+      ctx.lineWidth = 4;
+      ctx.lineCap = "square";
       ctx.beginPath();
-      ctx.moveTo(-32, -26 - tiltOffset);
-      ctx.quadraticCurveTo(0, -28 + animState.browArch, 32, -26 + tiltOffset);
+      ctx.moveTo(outerX, outerY);
+      ctx.lineTo(innerX, innerY);
       ctx.stroke();
 
-      // Blink scaling
-      ctx.scale(1, openScale);
-      ctx.shadowColor = colorCss;
-      ctx.shadowBlur = isThinking ? 22 : 13;
+      const topY = snapPx(ey - currentH / 2);
+      const leftX = snapPx(ex - eyeW / 2);
 
-      ctx.beginPath();
-      ctx.roundRect(-eyeW / 2, -eyeH / 2, eyeW, eyeH, 16);
-      ctx.fillStyle = "rgba(255, 255, 255, 0.04)";
-      ctx.fill();
-      ctx.clip();
+      ctx.save();
+      ctx.shadowColor = mainCol;
+      ctx.shadowBlur = isThinking ? 16 : 8;
+      ctx.fillStyle = mainCol;
+      ctx.fillRect(leftX, topY, eyeW, currentH);
+      ctx.restore();
 
-      // Multi-slit horizontal bars
-      ctx.fillStyle = colorCss;
-      const barH = 4.2;
-      const step = barH + animState.slitGap;
-      for (let y = -eyeH / 2 + 2; y < eyeH / 2; y += step) {
-        ctx.fillRect(-eyeW / 2, y, eyeW, barH);
+      const step = Math.max(4, Math.round(state.slitStep));
+      ctx.fillStyle = "#000000";
+      for (let y = topY + 2; y < topY + currentH - 2; y += step) {
+        ctx.fillRect(leftX, snapPx(y), eyeW, 2);
       }
 
-      // Upper lash highlight
-      ctx.fillStyle = "rgba(255, 255, 255, 0.45)";
-      ctx.fillRect(-eyeW / 2, -eyeH / 2, eyeW, 3);
-
-      ctx.restore();
+      if (currentH >= 10) {
+        ctx.fillStyle = "#ffffff";
+        ctx.fillRect(leftX + 6, topY + 4, 6, 4);
+      }
     }
 
-    function renderLoop() {
-      const preset = MOOD_PRESETS[targetMood] || MOOD_PRESETS.IDL;
-      const smooth = 0.06;
+    function loop() {
+      const p = MOOD_PRESETS[targetMood] || MOOD_PRESETS.IDL;
+      const rate = 0.065;
 
-      animState.r = lerp(animState.r, preset.rgb[0], smooth);
-      animState.g = lerp(animState.g, preset.rgb[1], smooth);
-      animState.b = lerp(animState.b, preset.rgb[2], smooth);
-      animState.browArch = lerp(animState.browArch, preset.browArch, smooth);
-      animState.browTilt = lerp(animState.browTilt, preset.browTilt, smooth);
-      animState.openH = lerp(animState.openH, preset.openH, smooth);
-      animState.slitGap = lerp(animState.slitGap, preset.slitGap, smooth);
+      state.r = lerp(state.r, p.rgb[0], rate);
+      state.g = lerp(state.g, p.rgb[1], rate);
+      state.b = lerp(state.b, p.rgb[2], rate);
+      state.browOuterY = lerp(state.browOuterY, p.browOuterY, rate);
+      state.browInnerY = lerp(state.browInnerY, p.browInnerY, rate);
+      state.eyeH = lerp(state.eyeH, p.eyeH, rate);
+      state.slitStep = lerp(state.slitStep, p.slitStep, rate);
 
-      let desiredTearRate = preset.tearRate;
-      if (tearMode === "FLOW") desiredTearRate = Math.max(1.4, preset.tearRate);
-      if (tearMode === "CALM") desiredTearRate = 0.22;
-      animState.tearIntensity = lerp(animState.tearIntensity, desiredTearRate, 0.05);
+      let targetTear = p.tearRate;
+      if (tearMode === "FLOW") targetTear = Math.max(1.5, p.tearRate);
+      if (tearMode === "CALM") targetTear = 0.2;
+      state.tearRate = lerp(state.tearRate, targetTear, 0.05);
 
-      lookCur.x += (lookTarget.x - lookCur.x) * 0.09;
-      lookCur.y += (lookTarget.y - lookCur.y) * 0.09;
+      lookCur.x += (lookTarget.x - lookCur.x) * 0.1;
+      lookCur.y += (lookTarget.y - lookCur.y) * 0.1;
 
-      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      ctx.fillStyle = "#000000";
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
 
-      const rgbStr = `${Math.round(animState.r)}, ${Math.round(animState.g)}, ${Math.round(animState.b)}`;
-      updateAndDrawTears(rgbStr, animState.tearIntensity);
-      drawEye(88, 66, true);
-      drawEye(208, 66, false);
+      const rgbStr = `${Math.round(state.r)}, ${Math.round(state.g)}, ${Math.round(state.b)}`;
+      drawTears(rgbStr, state.tearRate);
+      drawHandheldEye(74, 78, true);
+      drawHandheldEye(182, 78, false);
 
-      requestAnimationFrame(renderLoop);
+      requestAnimationFrame(loop);
     }
 
-    // Gentle blinking & idle gaze drift
     setInterval(() => {
       if (Math.random() < 0.7) {
         let step = 0;
-        const bTimer = setInterval(() => {
+        const bInt = setInterval(() => {
           step++;
-          blinkAmt = step <= 3 ? step / 3 : Math.max(0, 1 - (step - 3) / 3);
-          if (step >= 6) {
+          blinkAmt = step <= 2 ? step / 2 : Math.max(0, 1 - (step - 2) / 2);
+          if (step >= 4) {
             blinkAmt = 0;
-            clearInterval(bTimer);
+            clearInterval(bInt);
           }
-        }, 26);
+        }, 35);
       }
       if (!isThinking && Math.random() < 0.5) {
         lookTarget = {
-          x: (Math.random() - 0.5) * 1.2,
-          y: (Math.random() - 0.5) * 0.8
+          x: (Math.random() - 0.5) * 1.1,
+          y: (Math.random() - 0.5) * 0.7
         };
       }
-    }, 3100);
+    }, 3000);
 
-    requestAnimationFrame(renderLoop);
+    requestAnimationFrame(loop);
 
-    // =========================================================================
-    //  CHAT & WORKER RELAY INTEGRATION
-    // =========================================================================
+    // Safe JSON helper so HTML error pages report clear diagnostics instead of crashing JSON.parse
+    async function parseRelayResponse(res) {
+      const rawText = await res.text();
+      let parsed = null;
+      try {
+        parsed = JSON.parse(rawText);
+      } catch (_) {
+        const snippet = rawText.replace(/\s+/g, " ").trim().slice(0, 140);
+        throw new Error(`HTTP ${res.status} returned non-JSON: ${snippet || "(empty body)"}`);
+      }
+      if (!res.ok && parsed && parsed.error) {
+        throw new Error(`HTTP ${res.status}: ${parsed.error}`);
+      }
+      return parsed;
+    }
+
     function parseMood(raw) {
       const s = String(raw || "").trim();
       const m = s.match(/^\[(HAP|SAD|ANG|IDL)\]\s*/i);
@@ -899,7 +873,7 @@
     }
 
     function baseUrl() {
-      return String(cfg.url || "").replace(/\/+$/, "");
+      return String(cfg.url || "").trim().replace(/\/+$/, "");
     }
 
     function headers() {
@@ -922,17 +896,18 @@
 
       try {
         const res = await fetch(`${baseUrl()}/health`);
-        const data = await res.json();
+        const data = await parseRelayResponse(res);
         if (data && data.ok) {
           pill.classList.add("online");
           label.textContent = `v${data.version || "2.5"}`;
           status.innerHTML = `Relay: <strong>Online</strong> · D1: <strong>${data.hasDb ? "Connected" : "No DB"}</strong>`;
           return true;
         }
+        throw new Error("Health endpoint did not return ok:true");
       } catch (err) {
         pill.classList.remove("online");
         label.textContent = "OFFLINE";
-        status.innerHTML = `Relay Error: <strong>${err.message}</strong>`;
+        status.innerHTML = `Relay Error: <strong>${esc(err.message)}</strong>`;
       }
       return false;
     }
@@ -941,7 +916,7 @@
       if (!baseUrl()) return;
       try {
         const res = await fetch(`${baseUrl()}/history?limit=${cfg.limit || 100}`, { headers: headers() });
-        const data = await res.json();
+        const data = await parseRelayResponse(res);
         if (data && data.ok && Array.isArray(data.rows)) {
           const box = document.getElementById("messagesScroll");
           box.innerHTML = "";
@@ -965,7 +940,7 @@
       if (!baseUrl()) return;
       try {
         const res = await fetch(`${baseUrl()}/memories`, { headers: headers() });
-        const data = await res.json();
+        const data = await parseRelayResponse(res);
         if (data && data.ok && Array.isArray(data.rows)) {
           const list = document.getElementById("memScroll");
           document.getElementById("memTotal").textContent = data.rows.length;
@@ -1015,7 +990,7 @@
           body: JSON.stringify({ msg: text }),
           signal: controller.signal
         });
-        const data = await res.json();
+        const data = await parseRelayResponse(res);
         const rawReply = data?.reply || "[SAD] Empty relay response.";
         const { mood } = parseMood(rawReply);
         setMood(mood);
