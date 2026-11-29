@@ -572,7 +572,7 @@
     };
     let cfg = { ...DEFAULT_CFG };
 
-    // ==================== V6.2 128x70 FACE ENGINE ====================
+    // ==================== V6.2 FEMININE FACE ART (128x70) ====================
     function rgb565ToCss(c) {
       const r = Math.round((((c >> 11) & 0x1F) * 255) / 31);
       const g = Math.round((((c >> 5)  & 0x3F) * 255) / 63);
@@ -595,20 +595,20 @@
       return rgb565ToCss(lerp565(c2, c3, (t - 0.5) * 2));
     }
 
-    const C_LASH       = 0x390A;
-    const C_SHADOW     = 0x8B56;
-    const C_IRIS_TOP   = 0x5971;
-    const C_IRIS_MID   = 0x92B8;
-    const C_IRIS_PALE  = 0xE69E;
-    const C_PUPIL      = 0x1866;
-    const C_PUPIL_GLOW = 0x69F6;
-    const C_BLUSH      = 0xFBF7;
-    const C_BLUSH_SOFT = 0xF5FB;
-    const C_BANG       = 0xF55B;
-    const C_BANG_DEEP  = 0xCBD6;
-    const C_BANG_LIGHT = 0xFEDE;
-    const C_MOUTH      = 0xD352;
-    const C_TEAR       = 0xAE3D;
+    const C_LASH       = 0x390A;  // deep plum lash line
+    const C_SHADOW     = 0x8B56;  // soft violet eyeshadow
+    const C_IRIS_TOP   = 0x5971;  // rich deep violet (iris top)
+    const C_IRIS_MID   = 0x92B8;  // bright violet (iris mid)
+    const C_IRIS_PALE  = 0xE69E;  // pale lavender (iris bottom glow)
+    const C_PUPIL      = 0x1866;  // deep aubergine pupil
+    const C_PUPIL_GLOW = 0x69F6;  // violet glow around pupil
+    const C_BLUSH      = 0xFBF7;  // warm pink blush
+    const C_BLUSH_SOFT = 0xF5FB;  // soft pink
+    const C_BANG       = 0xF55B;  // pink-lavender hair base
+    const C_BANG_DEEP  = 0xCBD6;  // mauve hair shade
+    const C_BANG_LIGHT = 0xFEDE;  // near-white pink hair sheen
+    const C_MOUTH      = 0xD352;  // rose
+    const C_TEAR       = 0xAE3D;  // lavender-blue tear
 
     const EYE_L_CX = 38;
     const EYE_R_CX = 90;
@@ -620,7 +620,7 @@
     let lastBlinkAt = performance.now();
     let shakeX = 0;
 
-    // Tear particle system: spawns only in SAD mode, draws only when SAD or an existing tear is still falling
+    // Tear particle system: spawns only in SAD mode; draws only when SAD or an active tear is still falling
     const MAX_TEARS = 4;
     const tears = Array.from({ length: MAX_TEARS }, () => ({
       x: 0, y: 0, vy: 0.4, active: false, side: -1
@@ -673,10 +673,10 @@
 
     function bgFor565(m) {
       switch (m) {
-        case MOOD.HAPPY: return 0x28C9;
-        case MOOD.SAD:   return 0x08C6;
-        case MOOD.ANGRY: return 0x3863;
-        default:         return 0x1885;
+        case MOOD.HAPPY: return 0x28C9;  // violet bloom
+        case MOOD.SAD:   return 0x08C6;  // cool indigo
+        case MOOD.ANGRY: return 0x3863;  // dark maroon
+        default:         return 0x1885;  // dark plum
       }
     }
 
