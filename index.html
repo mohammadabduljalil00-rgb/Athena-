@@ -1,0 +1,1122 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ATHENA // Live Companion Console</title>
+  <style>
+    :root {
+      --bg-void: #06080f;
+      --bg-deep: #0b0f1a;
+      --glass: rgba(15, 21, 36, 0.84);
+      --glass-solid: #101626;
+      --glass-hover: #172036;
+      --border: rgba(94, 234, 212, 0.16);
+      --border-strong: rgba(94, 234, 212, 0.38);
+      --text-main: #eef2ff;
+      --text-dim: #8b9bb8;
+      --accent: #2dd4bf;
+      --accent-soft: rgba(45, 212, 191, 0.14);
+      --violet: #a78bfa;
+      --mood-color: #2dd4bf;
+      --mood-glow: rgba(45, 212, 191, 0.35);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html, body {
+      height: 100%;
+      overflow: hidden;
+      background:
+        radial-gradient(circle at 16% 18%, rgba(45, 212, 191, 0.08), transparent 38%),
+        radial-gradient(circle at 85% 82%, rgba(167, 139, 250, 0.08), transparent 42%),
+        var(--bg-void);
+      color: var(--text-main);
+      font-family: 'Inter', 'Segoe UI', system-ui, -apple-system, sans-serif;
+    }
+
+    .app-shell {
+      display: grid;
+      grid-template-columns: 340px minmax(0, 1fr);
+      height: 100vh;
+      width: 100vw;
+      overflow: hidden;
+    }
+
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: rgba(139, 155, 184, 0.25); border-radius: 999px; }
+    ::-webkit-scrollbar-thumb:hover { background: rgba(45, 212, 191, 0.45); }
+
+    /* ================= PINNED LIVE SIDE WINDOW ================= */
+    aside.live-side {
+      position: sticky;
+      top: 0;
+      height: 100vh;
+      background: var(--glass);
+      backdrop-filter: blur(18px);
+      border-right: 1px solid var(--border);
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      overflow: hidden;
+    }
+
+    .side-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-shrink: 0;
+    }
+
+    .brand h1 {
+      font-size: 1.12rem;
+      font-weight: 800;
+      letter-spacing: 0.18em;
+      background: linear-gradient(90deg, #5eead4, #a78bfa);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .brand p {
+      font-size: 0.66rem;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--text-dim);
+    }
+
+    .conn-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.68rem;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid var(--border);
+      color: var(--text-dim);
+    }
+
+    .conn-pill .dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #64748b;
+    }
+
+    .conn-pill.online {
+      color: #6ee7b7;
+      border-color: rgba(110, 231, 183, 0.35);
+      background: rgba(16, 185, 129, 0.12);
+    }
+
+    .conn-pill.online .dot {
+      background: #34d399;
+      box-shadow: 0 0 8px #34d399;
+    }
+
+    /* CINEMATIC FACE STAGE */
+    .face-stage {
+      position: relative;
+      flex-shrink: 0;
+      background: radial-gradient(ellipse at 50% 42%, #11192e 0%, #05070d 82%);
+      border: 1px solid var(--border-strong);
+      border-radius: 18px;
+      padding: 12px 10px 10px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+      box-shadow:
+        0 12px 32px rgba(0, 0, 0, 0.7),
+        0 0 26px var(--mood-glow),
+        inset 0 0 24px var(--mood-glow);
+      transition: box-shadow 0.45s ease, border-color 0.45s ease;
+    }
+
+    .face-stage::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      border-radius: 18px;
+      background: repeating-linear-gradient(
+        to bottom,
+        rgba(255, 255, 255, 0.02) 0px,
+        rgba(255, 255, 255, 0.02) 1px,
+        transparent 1px,
+        transparent 4px
+      );
+      pointer-events: none;
+    }
+
+    canvas#athenaCanvas {
+      width: 296px;
+      height: 168px;
+      display: block;
+    }
+
+    .face-status {
+      width: 100%;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 0 6px;
+      font-size: 0.68rem;
+      letter-spacing: 0.13em;
+      text-transform: uppercase;
+    }
+
+    #moodReadout {
+      color: var(--mood-color);
+      font-weight: 700;
+      transition: color 0.35s ease;
+    }
+
+    #tearModeBtn {
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      color: #cbd5e1;
+      border-radius: 6px;
+      padding: 2px 7px;
+      font-size: 0.64rem;
+      cursor: pointer;
+    }
+
+    #tearModeBtn:hover {
+      border-color: var(--accent);
+      color: #fff;
+    }
+
+    /* CONTROLS */
+    .panel {
+      background: rgba(11, 15, 26, 0.78);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 11px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .panel-title {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.68rem;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--text-dim);
+    }
+
+    .btn-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 7px;
+    }
+
+    .action-btn {
+      background: var(--glass-solid);
+      color: var(--text-main);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 7px 9px;
+      font-size: 0.75rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .action-btn:hover:not(:disabled) {
+      background: var(--glass-hover);
+      border-color: var(--accent);
+    }
+
+    .action-btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .action-btn.primary {
+      background: linear-gradient(135deg, rgba(45, 212, 191, 0.22), rgba(167, 139, 250, 0.22));
+      border-color: var(--border-strong);
+      color: #ccfbf1;
+    }
+
+    /* SHARED MEMORIES SCROLL PANEL */
+    .mem-panel {
+      flex: 1;
+      min-height: 90px;
+      overflow: hidden;
+    }
+
+    .mem-scroll {
+      flex: 1;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      padding-right: 2px;
+    }
+
+    .mem-row {
+      font-size: 0.74rem;
+      line-height: 1.38;
+      color: #dbeafe;
+      background: rgba(255, 255, 255, 0.03);
+      border-left: 2.5px solid var(--accent);
+      border-radius: 7px;
+      padding: 6px 8px;
+    }
+
+    .mem-row .star {
+      float: right;
+      color: var(--violet);
+      font-size: 0.64rem;
+      font-weight: 700;
+      margin-left: 6px;
+    }
+
+    /* ================= RIGHT INDEPENDENT CHAT PANE ================= */
+    main.chat-pane {
+      display: flex;
+      flex-direction: column;
+      height: 100vh;
+      min-width: 0;
+      overflow: hidden;
+    }
+
+    header.topbar {
+      height: 54px;
+      flex-shrink: 0;
+      padding: 0 20px;
+      background: var(--glass);
+      backdrop-filter: blur(14px);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .relay-info {
+      font-size: 0.78rem;
+      color: var(--text-dim);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .relay-info strong {
+      color: var(--text-main);
+    }
+
+    .ribbon {
+      flex-shrink: 0;
+      padding: 8px 20px;
+      background: rgba(9, 13, 22, 0.85);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      overflow-x: auto;
+    }
+
+    .ribbon-tag {
+      font-size: 0.66rem;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--text-dim);
+      flex-shrink: 0;
+    }
+
+    .quick-pill {
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      color: #cbd5e1;
+      border-radius: 999px;
+      padding: 4px 11px;
+      font-size: 0.72rem;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: 0.15s ease;
+    }
+
+    .quick-pill:hover {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+      color: #fff;
+    }
+
+    .messages-scroll {
+      flex: 1;
+      overflow-y: auto;
+      padding: 22px 26px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .msg-bubble {
+      max-width: 76%;
+      padding: 13px 16px;
+      border-radius: 15px;
+      font-size: 0.94rem;
+      line-height: 1.58;
+      white-space: pre-wrap;
+      word-wrap: break-word;
+      animation: popIn 0.18s ease-out;
+    }
+
+    @keyframes popIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .msg-bubble.user {
+      align-self: flex-end;
+      background: linear-gradient(135deg, #1d283a, #161f31);
+      border: 1px solid rgba(148, 163, 184, 0.22);
+      border-bottom-right-radius: 4px;
+    }
+
+    .msg-bubble.assistant {
+      align-self: flex-start;
+      background: rgba(16, 22, 38, 0.92);
+      border: 1px solid var(--border);
+      border-bottom-left-radius: 4px;
+    }
+
+    .msg-meta {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.69rem;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--text-dim);
+      margin-bottom: 5px;
+    }
+
+    .msg-mood {
+      font-weight: 800;
+      padding: 1px 6px;
+      border-radius: 5px;
+      background: rgba(255, 255, 255, 0.06);
+    }
+
+    .composer-bar {
+      flex-shrink: 0;
+      padding: 14px 20px 18px;
+      background: var(--glass);
+      backdrop-filter: blur(14px);
+      border-top: 1px solid var(--border);
+    }
+
+    .composer-box {
+      display: flex;
+      align-items: flex-end;
+      gap: 10px;
+      background: var(--bg-deep);
+      border: 1px solid var(--border-strong);
+      border-radius: 14px;
+      padding: 8px 10px 8px 14px;
+    }
+
+    textarea#msgInput {
+      flex: 1;
+      background: transparent;
+      border: none;
+      color: var(--text-main);
+      font-family: inherit;
+      font-size: 0.95rem;
+      line-height: 1.45;
+      resize: none;
+      min-height: 26px;
+      max-height: 150px;
+      padding: 4px 0;
+      outline: none;
+    }
+
+    button#sendBtn {
+      background: linear-gradient(135deg, #2dd4bf, #38bdf8);
+      color: #041311;
+      font-weight: 700;
+      font-size: 0.85rem;
+      border: none;
+      border-radius: 10px;
+      padding: 9px 18px;
+      cursor: pointer;
+    }
+
+    button#sendBtn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    dialog {
+      margin: auto;
+      background: #0e1320;
+      color: var(--text-main);
+      border: 1px solid var(--border-strong);
+      border-radius: 16px;
+      padding: 22px;
+      width: 430px;
+      max-width: 92vw;
+    }
+
+    dialog::backdrop {
+      background: rgba(3, 5, 10, 0.78);
+      backdrop-filter: blur(4px);
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      margin-bottom: 13px;
+    }
+
+    .field label {
+      font-size: 0.76rem;
+      color: #cbd5e1;
+      font-weight: 600;
+    }
+
+    .field input {
+      background: #070a12;
+      border: 1px solid var(--border);
+      color: var(--text-main);
+      border-radius: 9px;
+      padding: 9px 12px;
+      font-size: 0.88rem;
+      outline: none;
+    }
+
+    .dialog-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 9px;
+      margin-top: 14px;
+    }
+
+    @media (max-width: 860px) {
+      .app-shell { grid-template-columns: 1fr; }
+      aside.live-side { display: none; }
+      .msg-bubble { max-width: 90%; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- PINNED SIDE WINDOW (ALWAYS VISIBLE WHILE CHATTING) -->
+    <aside class="live-side">
+      <div class="side-top">
+        <div class="brand">
+          <h1>ATHENA</h1>
+          <p>Live Companion Visor</p>
+        </div>
+        <div id="connPill" class="conn-pill">
+          <span class="dot"></span>
+          <span id="connLabel">OFFLINE</span>
+        </div>
+      </div>
+
+      <div class="face-stage">
+        <canvas id="athenaCanvas" width="296" height="168"></canvas>
+        <div class="face-status">
+          <span id="moodReadout">IDL · CALM</span>
+          <button id="tearModeBtn" onclick="cycleTearMode()">Tears: AUTO</button>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-title">
+          <span>Engines & Sync</span>
+          <span id="autoTag" style="color:var(--accent); cursor:pointer;" onclick="toggleAutoInit()">Auto: OFF</span>
+        </div>
+        <div class="btn-grid">
+          <button class="action-btn primary" onclick="sendPrompt('(INITIATIVE)')">✨ Initiative</button>
+          <button class="action-btn" onclick="sendPrompt('(JOURNAL REVIEW)')">📖 Journal</button>
+          <button class="action-btn" onclick="syncCloud()">🔄 Sync D1</button>
+          <button class="action-btn" id="serialBtn" onclick="connectSerial()">🔌 ESP32 USB</button>
+        </div>
+      </div>
+
+      <div class="panel mem-panel">
+        <div class="panel-title">
+          <span>Shared D1 Memories</span>
+          <span id="memTotal">0</span>
+        </div>
+        <div id="memScroll" class="mem-scroll">
+          <div class="mem-row">Connect your Worker URL to sync memories across laptop & handheld.</div>
+        </div>
+      </div>
+    </aside>
+
+    <!-- MAIN CHAT WORKSPACE -->
+    <main class="chat-pane">
+      <header class="topbar">
+        <div class="relay-info" id="relayStatus">
+          Relay: <strong>Not Connected</strong>
+        </div>
+        <div style="display:flex; gap:8px;">
+          <button class="action-btn" onclick="syncCloud()">Refresh</button>
+          <button class="action-btn primary" onclick="openConfig()">⚙ Relay Setup</button>
+        </div>
+      </header>
+
+      <div class="ribbon">
+        <span class="ribbon-tag">Modes:</span>
+        <button class="quick-pill" onclick="sendPrompt('Start a Detective Case mystery for me.')">🕵️ Detective</button>
+        <button class="quick-pill" onclick="sendPrompt('Give me an ESP32 Debugging Case.')">🛠️ ESP32 Debug</button>
+        <button class="quick-pill" onclick="sendPrompt('Challenge me to a Riddle Duel.')">🧩 Riddle Duel</button>
+        <button class="quick-pill" onclick="sendPrompt('Give me a Cryptography cipher to solve.')">🔐 Cipher</button>
+        <button class="quick-pill" onclick="sendPrompt('Quiz me on Class 10 ICSE Physics or Math.')">📐 Study Quiz</button>
+        <button class="quick-pill" onclick="sendPrompt('Share a thought from your journal.')">💭 Journal</button>
+      </div>
+
+      <div id="messagesScroll" class="messages-scroll"></div>
+
+      <div class="composer-bar">
+        <div class="composer-box">
+          <textarea id="msgInput" rows="1" placeholder="Message Athena... (Enter to send · Shift+Enter for newline)"></textarea>
+          <button id="sendBtn" onclick="handleSend()">Send</button>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <!-- RELAY CONFIG MODAL -->
+  <dialog id="configDialog">
+    <h3 style="color:var(--accent); margin-bottom:4px;">Connect to Athena Relay</h3>
+    <p style="font-size:0.78rem; color:var(--text-dim); margin-bottom:14px;">
+      Uses your Cloudflare Worker & D1 database so laptop and handheld stay in sync.
+    </p>
+    <div class="field">
+      <label>Cloudflare Worker URL</label>
+      <input id="cfgUrl" type="url" placeholder="https://athena-relay.your-name.workers.dev" />
+    </div>
+    <div class="field">
+      <label>X-Athena-Key (ATHENA_SECRET)</label>
+      <input id="cfgKey" type="password" placeholder="Optional secret key" />
+    </div>
+    <div class="field">
+      <label>History Rows to Load on Sync</label>
+      <input id="cfgLimit" type="number" value="100" min="10" max="1000" />
+    </div>
+    <div class="dialog-actions">
+      <button class="action-btn" onclick="closeConfig()">Cancel</button>
+      <button class="action-btn primary" onclick="saveConfig()">Save & Connect</button>
+    </div>
+  </dialog>
+
+  <script>
+    // =========================================================================
+    //  CONFIG & STATE
+    // =========================================================================
+    const STORE_KEY = "athena_live_console_v1";
+    let cfg = { url: "", key: "", limit: 100 };
+
+    let targetMood = "IDL";
+    let isThinking = false;
+    let blinkAmt = 0;
+    let lookTarget = { x: 0, y: 0 };
+    let lookCur = { x: 0, y: 0 };
+    let tearMode = "AUTO"; // AUTO | FLOW | CALM
+    let autoInitOn = false;
+    let autoInitTimer = null;
+    let serialWriter = null;
+
+    // Cinematic interpolated visual state
+    const MOOD_PRESETS = {
+      IDL: { rgb: [45, 212, 191],  glow: "rgba(45, 212, 191, 0.32)", browArch: -4,  browTilt: 0.08,  openH: 42, slitGap: 3.4, tearRate: 0.35, label: "IDL · WATCHING" },
+      HAP: { rgb: [56, 189, 248],  glow: "rgba(56, 189, 248, 0.38)", browArch: -9,  browTilt: 0.14,  openH: 37, slitGap: 3.2, tearRate: 0.15, label: "HAP · BRIGHT" },
+      SAD: { rgb: [129, 140, 248], glow: "rgba(129, 140, 248, 0.42)", browArch: -2, browTilt: -0.22, openH: 34, slitGap: 3.8, tearRate: 1.35, label: "SAD · TEARFUL" },
+      ANG: { rgb: [251, 113, 133], glow: "rgba(251, 113, 133, 0.42)", browArch: 2,  browTilt: 0.28,  openH: 30, slitGap: 4.1, tearRate: 0.25, label: "ANG · SHARP" }
+    };
+
+    let animState = {
+      r: 45, g: 212, b: 191,
+      browArch: -4,
+      browTilt: 0.08,
+      openH: 42,
+      slitGap: 3.4,
+      tearIntensity: 0.35
+    };
+
+    function lerp(a, b, t) {
+      return a + (b - a) * t;
+    }
+
+    function setMood(mood) {
+      targetMood = MOOD_PRESETS[mood] ? mood : "IDL";
+      const preset = MOOD_PRESETS[targetMood];
+      document.documentElement.style.setProperty("--mood-color", `rgb(${preset.rgb.join(",")})`);
+      document.documentElement.style.setProperty("--mood-glow", preset.glow);
+      document.getElementById("moodReadout").textContent = preset.label;
+    }
+
+    function cycleTearMode() {
+      const order = ["AUTO", "FLOW", "CALM"];
+      tearMode = order[(order.indexOf(tearMode) + 1) % order.length];
+      document.getElementById("tearModeBtn").textContent = `Tears: ${tearMode}`;
+    }
+
+    // =========================================================================
+    //  LIVE CANVAS: SMOOTH MOOD TRANSITIONS + CONSTANT FLOWING TEARS
+    // =========================================================================
+    const canvas = document.getElementById("athenaCanvas");
+    const ctx = canvas.getContext("2d");
+
+    // Continuous tear droplets for left and right eyes
+    const tears = [];
+    function spawnTear(side) {
+      const baseEyeX = side === "L" ? 88 : 208;
+      const eyeY = 66;
+      const spreadX = (Math.random() - 0.5) * 28;
+      tears.push({
+        side,
+        x: baseEyeX + spreadX,
+        y: eyeY + 14,
+        vy: 0.55 + Math.random() * 0.65,
+        wobblePhase: Math.random() * Math.PI * 2,
+        wobbleAmp: 0.4 + Math.random() * 0.5,
+        radius: 1.9 + Math.random() * 1.4,
+        length: 6 + Math.random() * 7,
+        alpha: 0.85
+      });
+    }
+
+    // Seed initial tears so droplets are immediately visible
+    for (let i = 0; i < 6; i++) {
+      spawnTear(i % 2 === 0 ? "L" : "R");
+      tears[i].y = 82 + i * 11;
+    }
+
+    window.addEventListener("mousemove", (e) => {
+      if (isThinking) return;
+      lookTarget.x = ((e.clientX / window.innerWidth) * 2 - 1) * 1.1;
+      lookTarget.y = ((e.clientY / window.innerHeight) * 2 - 1) * 0.85;
+    });
+
+    function updateAndDrawTears(rgbStr, activeRate) {
+      // Spawn new droplets continuously
+      if (activeRate > 0.05 && Math.random() < Math.min(0.28, activeRate * 0.065)) {
+        spawnTear(Math.random() < 0.5 ? "L" : "R");
+      }
+
+      for (let i = tears.length - 1; i >= 0; i--) {
+        const t = tears[i];
+        t.wobblePhase += 0.07;
+        t.x += Math.cos(t.wobblePhase) * t.wobbleAmp * 0.25;
+        t.y += t.vy * (0.65 + activeRate * 0.55);
+
+        const maxY = canvas.height - 8;
+        const lifeRatio = 1 - Math.max(0, (t.y - 80) / (maxY - 80));
+        const alpha = Math.max(0, Math.min(0.92, lifeRatio * Math.min(1, activeRate + 0.35)));
+
+        ctx.save();
+        const grad = ctx.createLinearGradient(t.x, t.y - t.length, t.x, t.y + t.radius * 1.4);
+        grad.addColorStop(0, `rgba(${rgbStr}, 0)`);
+        grad.addColorStop(0.55, `rgba(${rgbStr}, ${alpha * 0.7})`);
+        grad.addColorStop(1, `rgba(224, 247, 255, ${alpha})`);
+
+        ctx.strokeStyle = grad;
+        ctx.lineWidth = t.radius * 1.15;
+        ctx.lineCap = "round";
+        ctx.beginPath();
+        ctx.moveTo(t.x, t.y - t.length);
+        ctx.lineTo(t.x, t.y);
+        ctx.stroke();
+
+        // Droplet tip
+        ctx.fillStyle = `rgba(224, 247, 255, ${alpha})`;
+        ctx.beginPath();
+        ctx.arc(t.x, t.y, t.radius * 0.75, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+
+        if (t.y >= maxY || alpha <= 0.02) {
+          tears.splice(i, 1);
+          if (tears.length < 4 && activeRate > 0.05) {
+            spawnTear(Math.random() < 0.5 ? "L" : "R");
+          }
+        }
+      }
+    }
+
+    function drawEye(cx, cy, isLeft) {
+      const rgbStr = `${Math.round(animState.r)}, ${Math.round(animState.g)}, ${Math.round(animState.b)}`;
+      const colorCss = `rgb(${rgbStr})`;
+      const eyeW = 64;
+      const eyeH = animState.openH;
+      const openScale = Math.max(0.05, 1 - blinkAmt);
+
+      ctx.save();
+      ctx.translate(cx + lookCur.x * 7, cy + lookCur.y * 4.5);
+
+      // Expressive eyebrow with smooth mood tilt & arch
+      const dir = isLeft ? 1 : -1;
+      const tiltOffset = animState.browTilt * 14 * dir;
+      ctx.strokeStyle = colorCss;
+      ctx.lineWidth = 3.2;
+      ctx.lineCap = "round";
+      ctx.beginPath();
+      ctx.moveTo(-32, -26 - tiltOffset);
+      ctx.quadraticCurveTo(0, -28 + animState.browArch, 32, -26 + tiltOffset);
+      ctx.stroke();
+
+      // Blink scaling
+      ctx.scale(1, openScale);
+      ctx.shadowColor = colorCss;
+      ctx.shadowBlur = isThinking ? 22 : 13;
+
+      ctx.beginPath();
+      ctx.roundRect(-eyeW / 2, -eyeH / 2, eyeW, eyeH, 16);
+      ctx.fillStyle = "rgba(255, 255, 255, 0.04)";
+      ctx.fill();
+      ctx.clip();
+
+      // Multi-slit horizontal bars
+      ctx.fillStyle = colorCss;
+      const barH = 4.2;
+      const step = barH + animState.slitGap;
+      for (let y = -eyeH / 2 + 2; y < eyeH / 2; y += step) {
+        ctx.fillRect(-eyeW / 2, y, eyeW, barH);
+      }
+
+      // Upper lash highlight
+      ctx.fillStyle = "rgba(255, 255, 255, 0.45)";
+      ctx.fillRect(-eyeW / 2, -eyeH / 2, eyeW, 3);
+
+      ctx.restore();
+    }
+
+    function renderLoop() {
+      const preset = MOOD_PRESETS[targetMood] || MOOD_PRESETS.IDL;
+      const smooth = 0.06;
+
+      animState.r = lerp(animState.r, preset.rgb[0], smooth);
+      animState.g = lerp(animState.g, preset.rgb[1], smooth);
+      animState.b = lerp(animState.b, preset.rgb[2], smooth);
+      animState.browArch = lerp(animState.browArch, preset.browArch, smooth);
+      animState.browTilt = lerp(animState.browTilt, preset.browTilt, smooth);
+      animState.openH = lerp(animState.openH, preset.openH, smooth);
+      animState.slitGap = lerp(animState.slitGap, preset.slitGap, smooth);
+
+      let desiredTearRate = preset.tearRate;
+      if (tearMode === "FLOW") desiredTearRate = Math.max(1.4, preset.tearRate);
+      if (tearMode === "CALM") desiredTearRate = 0.22;
+      animState.tearIntensity = lerp(animState.tearIntensity, desiredTearRate, 0.05);
+
+      lookCur.x += (lookTarget.x - lookCur.x) * 0.09;
+      lookCur.y += (lookTarget.y - lookCur.y) * 0.09;
+
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+      const rgbStr = `${Math.round(animState.r)}, ${Math.round(animState.g)}, ${Math.round(animState.b)}`;
+      updateAndDrawTears(rgbStr, animState.tearIntensity);
+      drawEye(88, 66, true);
+      drawEye(208, 66, false);
+
+      requestAnimationFrame(renderLoop);
+    }
+
+    // Gentle blinking & idle gaze drift
+    setInterval(() => {
+      if (Math.random() < 0.7) {
+        let step = 0;
+        const bTimer = setInterval(() => {
+          step++;
+          blinkAmt = step <= 3 ? step / 3 : Math.max(0, 1 - (step - 3) / 3);
+          if (step >= 6) {
+            blinkAmt = 0;
+            clearInterval(bTimer);
+          }
+        }, 26);
+      }
+      if (!isThinking && Math.random() < 0.5) {
+        lookTarget = {
+          x: (Math.random() - 0.5) * 1.2,
+          y: (Math.random() - 0.5) * 0.8
+        };
+      }
+    }, 3100);
+
+    requestAnimationFrame(renderLoop);
+
+    // =========================================================================
+    //  CHAT & WORKER RELAY INTEGRATION
+    // =========================================================================
+    function parseMood(raw) {
+      const s = String(raw || "").trim();
+      const m = s.match(/^\[(HAP|SAD|ANG|IDL)\]\s*/i);
+      if (m) return { mood: m[1].toUpperCase(), text: s.slice(m[0].length).trim() };
+      return { mood: "IDL", text: s };
+    }
+
+    function appendMsg(role, rawText, meta = "") {
+      const box = document.getElementById("messagesScroll");
+      const bubble = document.createElement("div");
+      bubble.className = `msg-bubble ${role}`;
+
+      const metaDiv = document.createElement("div");
+      metaDiv.className = "msg-meta";
+
+      if (role === "assistant") {
+        const { mood, text } = parseMood(rawText);
+        const p = MOOD_PRESETS[mood] || MOOD_PRESETS.IDL;
+        const badge = document.createElement("span");
+        badge.className = "msg-mood";
+        badge.style.color = `rgb(${p.rgb.join(",")})`;
+        badge.textContent = `ATHENA · ${mood}`;
+        metaDiv.appendChild(badge);
+
+        if (meta) {
+          const mSpan = document.createElement("span");
+          mSpan.textContent = meta;
+          metaDiv.appendChild(mSpan);
+        }
+
+        const body = document.createElement("div");
+        body.textContent = text;
+        bubble.appendChild(metaDiv);
+        bubble.appendChild(body);
+      } else {
+        metaDiv.textContent = "ABDUL";
+        const body = document.createElement("div");
+        body.textContent = rawText;
+        bubble.appendChild(metaDiv);
+        bubble.appendChild(body);
+      }
+
+      box.appendChild(bubble);
+      box.scrollTop = box.scrollHeight;
+    }
+
+    function baseUrl() {
+      return String(cfg.url || "").replace(/\/+$/, "");
+    }
+
+    function headers() {
+      const h = { "Content-Type": "application/json" };
+      if (cfg.key) h["X-Athena-Key"] = cfg.key;
+      return h;
+    }
+
+    async function checkHealth() {
+      const pill = document.getElementById("connPill");
+      const label = document.getElementById("connLabel");
+      const status = document.getElementById("relayStatus");
+
+      if (!baseUrl()) {
+        pill.classList.remove("online");
+        label.textContent = "NO URL";
+        status.innerHTML = `Relay: <strong>Click Relay Setup</strong>`;
+        return false;
+      }
+
+      try {
+        const res = await fetch(`${baseUrl()}/health`);
+        const data = await res.json();
+        if (data && data.ok) {
+          pill.classList.add("online");
+          label.textContent = `v${data.version || "2.5"}`;
+          status.innerHTML = `Relay: <strong>Online</strong> · D1: <strong>${data.hasDb ? "Connected" : "No DB"}</strong>`;
+          return true;
+        }
+      } catch (err) {
+        pill.classList.remove("online");
+        label.textContent = "OFFLINE";
+        status.innerHTML = `Relay Error: <strong>${err.message}</strong>`;
+      }
+      return false;
+    }
+
+    async function syncHistory() {
+      if (!baseUrl()) return;
+      try {
+        const res = await fetch(`${baseUrl()}/history?limit=${cfg.limit || 100}`, { headers: headers() });
+        const data = await res.json();
+        if (data && data.ok && Array.isArray(data.rows)) {
+          const box = document.getElementById("messagesScroll");
+          box.innerHTML = "";
+          const ordered = [...data.rows].reverse();
+          for (const row of ordered) {
+            appendMsg(row.role === "assistant" ? "assistant" : "user", row.content);
+          }
+          const lastBot = [...ordered].reverse().find((r) => r.role === "assistant");
+          if (lastBot) setMood(parseMood(lastBot.content).mood);
+        }
+      } catch (err) {
+        console.error("History sync error:", err);
+      }
+    }
+
+    function esc(s) {
+      return String(s || "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+    }
+
+    async function syncMemories() {
+      if (!baseUrl()) return;
+      try {
+        const res = await fetch(`${baseUrl()}/memories`, { headers: headers() });
+        const data = await res.json();
+        if (data && data.ok && Array.isArray(data.rows)) {
+          const list = document.getElementById("memScroll");
+          document.getElementById("memTotal").textContent = data.rows.length;
+          list.innerHTML = "";
+          if (data.rows.length === 0) {
+            list.innerHTML = `<div class="mem-row">No memories saved yet.</div>`;
+            return;
+          }
+          for (const m of data.rows) {
+            const div = document.createElement("div");
+            div.className = "mem-row";
+            div.innerHTML = `<span class="star">★${m.importance || 1}</span>${esc(m.fact)}`;
+            list.appendChild(div);
+          }
+        }
+      } catch (err) {
+        console.error("Memory sync error:", err);
+      }
+    }
+
+    async function syncCloud() {
+      const ok = await checkHealth();
+      if (ok) await Promise.all([syncHistory(), syncMemories()]);
+    }
+
+    async function sendPrompt(text) {
+      if (!baseUrl()) {
+        openConfig();
+        return;
+      }
+      if (isThinking) return;
+
+      isThinking = true;
+      lookTarget = { x: 0, y: -0.35 };
+      document.getElementById("sendBtn").disabled = true;
+      document.getElementById("moodReadout").textContent = "THINKING...";
+
+      appendMsg("user", text);
+
+      const controller = new AbortController();
+      const timer = setTimeout(() => controller.abort(), 60000);
+
+      try {
+        const res = await fetch(`${baseUrl()}/chat`, {
+          method: "POST",
+          headers: headers(),
+          body: JSON.stringify({ msg: text }),
+          signal: controller.signal
+        });
+        const data = await res.json();
+        const rawReply = data?.reply || "[SAD] Empty relay response.";
+        const { mood } = parseMood(rawReply);
+        setMood(mood);
+
+        const meta = data?.ok
+          ? `${data.provider}/${data.model} · ${(data.ms / 1000).toFixed(1)}s`
+          : "Fallback status";
+        appendMsg("assistant", rawReply, meta);
+
+        if (serialWriter) {
+          try {
+            await serialWriter.write(new TextEncoder().encode(JSON.stringify({ type: "reply", text: rawReply }) + "\n"));
+          } catch (_) {}
+        }
+
+        syncMemories();
+      } catch (err) {
+        setMood("SAD");
+        appendMsg("assistant", `[SAD] Relay error: ${err.message}`);
+      } finally {
+        clearTimeout(timer);
+        isThinking = false;
+        document.getElementById("sendBtn").disabled = false;
+      }
+    }
+
+    function handleSend() {
+      const input = document.getElementById("msgInput");
+      const val = input.value.trim();
+      if (!val) return;
+      input.value = "";
+      input.style.height = "26px";
+      sendPrompt(val);
+    }
+
+    function toggleAutoInit() {
+      autoInitOn = !autoInitOn;
+      document.getElementById("autoTag").textContent = autoInitOn ? "Auto: ON" : "Auto: OFF";
+      if (autoInitOn) {
+        autoInitTimer = setInterval(() => {
+          if (!isThinking && baseUrl()) sendPrompt("(INITIATIVE)");
+        }, 12 * 60 * 1000);
+      } else {
+        clearInterval(autoInitTimer);
+      }
+    }
+
+    async function connectSerial() {
+      if (!("serial" in navigator)) {
+        alert("Use Chrome or Edge on desktop for Web Serial.");
+        return;
+      }
+      try {
+        const port = await navigator.serial.requestPort();
+        await port.open({ baudRate: 115200 });
+        serialWriter = port.writable.getWriter();
+        document.getElementById("serialBtn").textContent = "✅ USB Linked";
+      } catch (_) {}
+    }
+
+    const msgInput = document.getElementById("msgInput");
+    msgInput.addEventListener("keydown", (e) => {
+      if (e.key === "Enter" && !e.shiftKey) {
+        e.preventDefault();
+        handleSend();
+      }
+    });
+    msgInput.addEventListener("input", () => {
+      msgInput.style.height = "26px";
+      msgInput.style.height = Math.min(msgInput.scrollHeight, 150) + "px";
+    });
+
+    function openConfig() {
+      document.getElementById("cfgUrl").value = cfg.url || "";
+      document.getElementById("cfgKey").value = cfg.key || "";
+      document.getElementById("cfgLimit").value = cfg.limit || 100;
+      document.getElementById("configDialog").showModal();
+    }
+
+    function closeConfig() {
+      document.getElementById("configDialog").close();
+    }
+
+    function saveConfig() {
+      cfg.url = document.getElementById("cfgUrl").value.trim();
+      cfg.key = document.getElementById("cfgKey").value.trim();
+      cfg.limit = Number(document.getElementById("cfgLimit").value) || 100;
+      localStorage.setItem(STORE_KEY, JSON.stringify(cfg));
+      closeConfig();
+      syncCloud();
+    }
+
+    (function init() {
+      try {
+        const saved = JSON.parse(localStorage.getItem(STORE_KEY) || "null");
+        if (saved) cfg = { ...cfg, ...saved };
+      } catch (_) {}
+
+      if (cfg.url) syncCloud();
+      else openConfig();
+    })();
+  </script>
+</body>
+</html>
